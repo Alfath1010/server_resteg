@@ -12,23 +12,33 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pelanggan', function (Blueprint $table) {
-            $table->integer('id_pelanggan')->primary()->unique();
+            $table->increments('id_pelanggan');
             $table->string('nama_pelanggan');
             $table->string('nomor_meja');
             $table->string('no_telepon');
             $table->timestamps();
         });
         
+        Schema::create('kategori_menu', function (Blueprint $table) {
+            $table->increments('id_kategori');
+            $table->string('nama_kategori');
+        });
+
         Schema::create('menu', function (Blueprint $table) {
-            $table->integer('id_menu')->primary()->unique();
+            $table->increments('id_menu');
             $table->string('nama_menu');
             $table->integer('harga');
-            $table->string('kategori');
+            $table->unsignedInteger('id_kategori');
+            $table->foreign('id_kategori')
+                ->references('id_kategori')
+                ->on('kategori_menu')
+                ->onDelete('cascade')
+                ->onUpdate('cascade');
         });
 
         Schema::create('pesanan', function (Blueprint $table) {
-            $table->integer('id_pesanan')->primary()->unique();
-            $table->integer('id_pelanggan');
+            $table->increments('id_pesanan');
+            $table->unsignedInteger('id_pelanggan');
             $table->foreign('id_pelanggan')
                 ->references('id_pelanggan')
                 ->on('pelanggan')
@@ -40,8 +50,8 @@ return new class extends Migration
         });
 
         Schema::create('pembayaran', function (Blueprint $table) {
-            $table->integer('id_pembayaran')->primary()->unique();
-            $table->integer('id_pesanan');
+            $table->increments('id_pembayaran');
+            $table->unsignedInteger('id_pesanan');
             $table->foreign('id_pesanan')
                 ->references('id_pesanan')
                 ->on('pesanan')
@@ -52,14 +62,14 @@ return new class extends Migration
         });
 
         Schema::create('detail_pesanan', function (Blueprint $table) {
-            $table->integer('id')->primary()->unique();
-            $table->integer('id_pesanan');
+            $table->increments('id');
+            $table->unsignedInteger('id_pesanan');
             $table->foreign('id_pesanan')
                 ->references('id_pesanan')
                 ->on('pesanan')
                 ->onDelete('cascade')
                 ->onUpdate('cascade');
-            $table->integer('id_menu');
+            $table->unsignedInteger('id_menu');
             $table->foreign('id_menu')
                 ->references('id_menu')
                 ->on('menu')
@@ -75,10 +85,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('pelanggan');
-        Schema::dropIfExists('menu');
-        Schema::dropIfExists('pesanan');
-        Schema::dropIfExists('pembayaran');
         Schema::dropIfExists('detail_pesanan');
+        Schema::dropIfExists('pembayaran');
+        Schema::dropIfExists('pesanan');
+        Schema::dropIfExists('menu');
+        Schema::dropIfExists('kategori_menu');
+        Schema::dropIfExists('pelanggan');
     }
 };
